@@ -13,7 +13,7 @@
         </Grid.ColumnDefinitions>
         <ScrollViewer Grid.Column="0">
             <StackPanel>
-                <Button Margin="10" Content="JSON file feldolgozása"/>
+                <Button Margin="10" Content="JSON file feldolgozása" Click="feldolgozas"/>
                 <Label Content="Cím" />
                 <TextBox x:Name="cim" Text="Dűne" Margin="5"/>
                 <Label Content="Szerzők (ha több, akkor vesszővel)" />
