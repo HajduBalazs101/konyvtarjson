@@ -120,7 +120,7 @@ namespace konyvtarjson
 
         private void betoltes(object sender, SelectionChangedEventArgs e)
         {
-            try
+            if (dgrid.SelectedIndex != -1)
             {
                 Konyv kivalasztott = konyvtarAdatok.konyvtar[dgrid.SelectedIndex];
                 cim.Text = kivalasztott.cim;
@@ -133,10 +133,7 @@ namespace konyvtarjson
                 ar.Text = kivalasztott.ar.ToString();
                 elkeszult.IsChecked = kivalasztott.elkeszult;
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Warning);
-            }
+            
         }
 
         private void torles(object sender, RoutedEventArgs e)
@@ -149,6 +146,19 @@ namespace konyvtarjson
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void modositas(object sender, RoutedEventArgs e)
+        {
+            if (dgrid.SelectedIndex != -1)
+            {
+                torles(sender, e);
+                hozzaadas(sender, e);
+            }
+            else
+            {
+                MessageBox.Show("Nincs kiválasztva könyv");
             }
         }
     }
