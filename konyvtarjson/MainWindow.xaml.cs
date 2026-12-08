@@ -1,5 +1,6 @@
 ﻿using System.IO;
 using System.Text;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -62,8 +63,8 @@ namespace konyvtarjson
     }
     public partial class MainWindow : Window
     {
-        
 
+        public KonyvtarAdatok konyvtarAdatok;
         public MainWindow()
         {
             InitializeComponent();
@@ -72,7 +73,7 @@ namespace konyvtarjson
         private void feldolgozas(object sender, RoutedEventArgs e)
         {
             string json = File.ReadAllText("konyvek.json");
-            var konyvtarAdatok = JsonSerializer.Deserialize<KonyvtarAdatok>(json);
+            konyvtarAdatok = JsonSerializer.Deserialize<KonyvtarAdatok>(json);
             dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
             {
                 konyv.cim,
@@ -83,6 +84,56 @@ namespace konyvtarjson
                 konyv.ar,
                 konyv.elkeszult
             }).ToList();
+            tablaFrissites(konyvtarAdatok);
+        }
+        private void tablaFrissites(KonyvtarAdatok konyvtarAdatok)
+        {
+            dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
+            {
+                konyv.cim,
+                szerzok = string.Join(", ", konyv.szerzok),
+                kiado = konyv.kiado.ToString(),
+                konyv.oldalszam,
+                kategoriak = string.Join(", ", konyv.kategoriak),
+                konyv.ar,
+                konyv.elkeszult
+            }).ToList();
+        }
+
+        private void hozzaadas(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                Kiado kiado = new Kiado(kiadoNev.Text, int.Parse(kiadasEv.Text), orszag.Text);
+                List<string> szerzokLista = new List<string>(szerzok.Text.Split(','));
+                List<string> kategoriakLista = new List<string>(kategoriak.Text.Split(','));
+
+                Konyv ujkonyv = new Konyv(cim.Text, szerzokLista, kiado, int.Parse(oldalszam.Text), kategoriakLista, int.Parse(ar.Text), elkeszult.IsChecked.Value);
+                konyvtarAdatok.konyvtar.Add(ujkonyv);
+
+                dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
+                {
+                    konyv.cim,
+                    szerzok = string.Join(", ", konyv.szerzok),
+                    kiado = konyv.kiado.ToString(),
+                    konyv.oldalszam,
+                    kategoriak = string.Join(", ", konyv.kategoriak),
+                    konyv.ar,
+                    konyv.elkeszult
+                }).ToList();
+
+                var options = new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+                };
+                string fileba = JsonSerializer.Serialize<KonyvtarAdatok>(konyvtarAdatok, options);
+                File.WriteAllText("konyvek.json", fileba);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 }
