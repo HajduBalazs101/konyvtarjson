@@ -32,8 +32,9 @@
                 <TextBox x:Name="ar" Text="6990" Margin="5"/>
                 <CheckBox x:Name="elkeszult" Content="Elkészült" IsChecked="True" Margin="5"/>
                 <Button Margin="5" Content="Új könyv hozzáadása" Click="hozzaadas"/>
+                <Button Margin="5" Content="Könyv törlése" Click="torles"/>
             </StackPanel>
         </ScrollViewer>
-        <DataGrid x:Name="dgrid" Grid.Column="1" Margin="10"/>
+        <DataGrid x:Name="dgrid" Grid.Column="1" Margin="10" SelectionChanged="betoltes"/>
     </Grid>
 </Window>

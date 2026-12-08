@@ -69,23 +69,6 @@ namespace konyvtarjson
         {
             InitializeComponent();
         }
-
-        private void feldolgozas(object sender, RoutedEventArgs e)
-        {
-            string json = File.ReadAllText("konyvek.json");
-            konyvtarAdatok = JsonSerializer.Deserialize<KonyvtarAdatok>(json);
-            dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
-            {
-                konyv.cim,
-                szerzok = string.Join(", ", konyv.szerzok),
-                kiado = konyv.kiado.ToString(),
-                konyv.oldalszam,
-                kategoriak = string.Join(", ", konyv.kategoriak),
-                konyv.ar,
-                konyv.elkeszult
-            }).ToList();
-            tablaFrissites(konyvtarAdatok);
-        }
         private void tablaFrissites(KonyvtarAdatok konyvtarAdatok)
         {
             dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
@@ -98,6 +81,20 @@ namespace konyvtarjson
                 konyv.ar,
                 konyv.elkeszult
             }).ToList();
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+            string fileba = JsonSerializer.Serialize<KonyvtarAdatok>(konyvtarAdatok, options);
+            File.WriteAllText("konyvek.json", fileba);
+        }
+        private void feldolgozas(object sender, RoutedEventArgs e)
+        {
+            string json = File.ReadAllText("konyvek.json");
+            konyvtarAdatok = JsonSerializer.Deserialize<KonyvtarAdatok>(json);
+            
+            tablaFrissites(konyvtarAdatok);
         }
 
         private void hozzaadas(object sender, RoutedEventArgs e)
@@ -111,28 +108,47 @@ namespace konyvtarjson
                 Konyv ujkonyv = new Konyv(cim.Text, szerzokLista, kiado, int.Parse(oldalszam.Text), kategoriakLista, int.Parse(ar.Text), elkeszult.IsChecked.Value);
                 konyvtarAdatok.konyvtar.Add(ujkonyv);
 
-                dgrid.ItemsSource = konyvtarAdatok.konyvtar.Select(konyv => new
-                {
-                    konyv.cim,
-                    szerzok = string.Join(", ", konyv.szerzok),
-                    kiado = konyv.kiado.ToString(),
-                    konyv.oldalszam,
-                    kategoriak = string.Join(", ", konyv.kategoriak),
-                    konyv.ar,
-                    konyv.elkeszult
-                }).ToList();
-
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                };
-                string fileba = JsonSerializer.Serialize<KonyvtarAdatok>(konyvtarAdatok, options);
-                File.WriteAllText("konyvek.json", fileba);
+                
+                tablaFrissites(konyvtarAdatok);
+                
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void betoltes(object sender, SelectionChangedEventArgs e)
+        {
+            try
+            {
+                Konyv kivalasztott = konyvtarAdatok.konyvtar[dgrid.SelectedIndex];
+                cim.Text = kivalasztott.cim;
+                szerzok.Text = string.Join(", ", kivalasztott.szerzok);
+                kiadoNev.Text = kivalasztott.kiado.nev;
+                kiadasEv.Text = kivalasztott.kiado.kiadas_ev.ToString();
+                orszag.Text = kivalasztott.kiado.orszag;
+                oldalszam.Text = kivalasztott.oldalszam.ToString();
+                kategoriak.Text = string.Join(", ", kivalasztott.kategoriak);
+                ar.Text = kivalasztott.ar.ToString();
+                elkeszult.IsChecked = kivalasztott.elkeszult;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
+        private void torles(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                konyvtarAdatok.konyvtar.RemoveAt(dgrid.SelectedIndex);
+                tablaFrissites(konyvtarAdatok);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
     }
