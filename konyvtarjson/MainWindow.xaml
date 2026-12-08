@@ -5,8 +5,35 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:konyvtarjson"
         mc:Ignorable="d"
-        Title="Könyvtár" Height="450" Width="800">
+        Title="Könyvtár" Height="450" Width="850">
     <Grid>
-
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="270px" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ScrollViewer Grid.Column="0">
+            <StackPanel>
+                <Button Margin="10" Content="JSON file feldolgozása"/>
+                <Label Content="Cím" />
+                <TextBox x:Name="cim" Text="Dűne" Margin="5"/>
+                <Label Content="Szerzők (ha több, akkor vesszővel)" />
+                <TextBox x:Name="szerzok" Text="Frank Herbert" Margin="5"/>
+                <Label Content="Kiadó neve" />
+                <TextBox x:Name="kiadoNev" Text="Gabo" Margin="5"/>
+                <Label Content="Kiadás éve" />
+                <TextBox x:Name="kiadasEv" Text="1965" Margin="5"/>
+                <Label Content="Ország" />
+                <TextBox x:Name="orszag" Text="USA" Margin="5"/>
+                <Label Content="Oldalszám" />
+                <TextBox x:Name="oldalszam" Text="688" Margin="5"/>
+                <Label Content="Kategóriák (ha több, akkor vesszővel)" />
+                <TextBox x:Name="kategoriak" Text="Sci-Fi, Kaland" Margin="5"/>
+                <Label Content="Ár" />
+                <TextBox x:Name="ar" Text="6990" Margin="5"/>
+                <CheckBox x:Name="elkeszult" Content="Elkészült" IsChecked="True" Margin="5"/>
+                <Button Margin="5" Content="Új könyv hozzáadása"/>
+            </StackPanel>
+        </ScrollViewer>
+        <DataGrid x:Name="dgrid" Grid.Column="1" Margin="10"/>
     </Grid>
 </Window>
